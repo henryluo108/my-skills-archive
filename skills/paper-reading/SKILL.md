@@ -13,8 +13,35 @@ description: 深度学术论文阅读与分析助手。用于阅读和分析学�
 - 检查用户是否提供了论文PDF文件路径
 - 如果未提供，明确要求用户提供PDF路径后再进行分析
 
-### 2. 读取论文内容
-- 使用PDF工具读取论文内容
+### 2. 读取论文内容（使用 PDF Skill）
+
+**默认使用 `/pdf` skill 中的 `pypdf` 库来提取 PDF 文本内容。** 具体步骤：
+
+1. 首先确保 `pypdf` 已安装：`pip3 install pypdf`
+2. 使用以下 Python 代码提取全文：
+
+```python
+from pypdf import PdfReader
+
+reader = PdfReader("论文路径.pdf")
+for i, page in enumerate(reader.pages):
+    text = page.extract_text()
+    print(f'\n=== PAGE {i+1} ===\n{text}')
+```
+
+3. 如果 `pypdf` 提取效果不佳（如排版混乱），可回退使用 `pdfplumber`：
+
+```python
+import pdfplumber
+
+with pdfplumber.open("论文路径.pdf") as pdf:
+    for i, page in enumerate(pdf.pages):
+        text = page.extract_text()
+        print(f'\n=== PAGE {i+1} ===\n{text}')
+```
+
+> **重要：** 必须逐页提取并保留页码标记，以便后续定位引用信息。
+
 - 特别关注：标题、摘要、引言、方法章节、实验章节
 
 ### 3. 生成结构化分析

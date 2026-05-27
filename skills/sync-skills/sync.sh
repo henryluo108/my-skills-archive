@@ -6,8 +6,7 @@ set -euo pipefail
 # 配置常量
 # ============================================
 PLUGINS_CACHE="${HOME}/.claude/plugins/cache"
-CLAUDE_SKILLS="${HOME}/.claude/skills"
-AGENTS_SKILLS="${HOME}/.agents/skills"
+TARGET_DIR="${HOME}/.agents/skills"
 
 # ============================================
 # 颜色定义
@@ -20,28 +19,27 @@ CYAN='\033[0;36m'
 NC='\033[0m' # No Color
 
 # ============================================
-# 全局状态（不用数组，用多个变量）
+# 全局状态
 # ============================================
 DRY_RUN=false
 VERBOSE=false
 QUIET=false
 AUTO_YES=false
 UPDATE_MODE=false
-VERIFY_MODE=false
-RECONCILE_MODE=false
-PRUNE_MODE=false
 CLEANUP_ANOMALIES=false
+
+VERIFY_MODE=false
 
 SYNCED_COUNT=0
 SKIPPED_COUNT=0
 ERROR_COUNT=0
 WARNING_COUNT=0
 
-# 临时文件用于存储技能映射
+# 临时文件
 TMP_DIR=$(mktemp -d 2>/dev/null || mkdir -p /tmp/sync-skills-$$)
 SKILL_LIST="${TMP_DIR}/skills.txt"
 SOURCE_MAP="${TMP_DIR}/source_map.txt"
-SYNCED_MAP="${TMP_DIR}/synced_map.txt"
+TARGET_MAP="${TMP_DIR}/target_map.txt"
 
 # 清理函数
 cleanup() {
@@ -109,12 +107,10 @@ select_best_version() {
 # 目录准备
 # ============================================
 ensure_dirs() {
-  for dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-    if [ ! -d "$dir" ]; then
-      mkdir -p "$dir"
-      log_info "创建目录: $dir"
-    fi
-  done
+  if [ ! -d "$TARGET_DIR" ]; then
+    mkdir -p "$TARGET_DIR"
+    log_info "创建目录: $TARGET_DIR"
+  fi
 }
 
 # ============================================
@@ -144,138 +140,17 @@ get_all_source_skills() {
 }
 
 # ============================================
-# 获取已同步的技能列表
+# 收集目标目录中已存在的技能
 # ============================================
-collect_synced_skills() {
-  local target_dir="$1"
-  local output_file="$2"
+collect_target_skills() {
+  local output_file="$1"
 
   > "$output_file"
 
-  find "$target_dir" -maxdepth 1 -type l 2>/dev/null | while read -r link; do
-    local skill_name=$(basename "$link")
-    local link_target=$(readlink "$link")
-    echo "$skill_name|$link_target" >> "$output_file"
+  find "$TARGET_DIR" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | while read -r dir; do
+    local skill_name=$(basename "$dir")
+    echo "$skill_name|$dir" >> "$output_file"
   done
-}
-
-# ============================================
-# 验证功能
-# ============================================
-verify_symlinks() {
-  log_info "验证软链接"
-  echo ""
-
-  local total=0
-  local valid=0
-  local broken=0
-  local anomaly=0
-
-  for target_dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-    local dir_name=$(basename "$target_dir")
-    echo "=== $dir_name ==="
-
-    find "$target_dir" -maxdepth 1 -type l 2>/dev/null | while read -r link; do
-      local skill_name=$(basename "$link")
-      local link_target=$(readlink "$link")
-      total=$((total + 1))
-
-      if [ -e "$link_target" ]; then
-        if echo "$link_target" | grep -q "^${PLUGINS_CACHE}/"; then
-          log_success "$skill_name -> $link_target"
-          valid=$((valid + 1))
-        else
-          log_warn "$skill_name (异常) -> $link_target"
-          anomaly=$((anomaly + 1))
-        fi
-      else
-        log_error "$skill_name (损坏) -> $link_target"
-        broken=$((broken + 1))
-      fi
-    done
-
-    # 统计非软链接条目
-    find "$target_dir" -maxdepth 1 ! -type l ! -name '.' 2>/dev/null | while read -r entry; do
-      local name=$(basename "$entry")
-      if [ -d "$entry" ] || [ -f "$entry" ]; then
-        local type_name="目录"
-        [ -f "$entry" ] && type_name="文件"
-        log_warn "$name (非软链接: $type_name)"
-        anomaly=$((anomaly + 1))
-      fi
-    done
-
-    echo ""
-  done
-
-  echo "=== 验证摘要 ==="
-  echo "总计检查: $total 个链接"
-  echo -e "${GREEN}✅ 有效: $valid${NC}"
-  echo -e "${RED}❌ 损坏: $broken${NC}"
-  echo -e "${YELLOW}⚠️  异常: $anomaly${NC}"
-}
-
-# ============================================
-# 目录一致性检查
-# ============================================
-reconcile_directories() {
-  log_info "对比两个目标目录的一致性"
-  echo ""
-
-  # 使用临时文件收集条目
-  local claude_entries="${TMP_DIR}/claude_entries.txt"
-  local agents_entries="${TMP_DIR}/agents_entries.txt"
-  > "$claude_entries"
-  > "$agents_entries"
-
-  find "$CLAUDE_SKILLS" -maxdepth 1 -mindepth 1 -exec basename {} \; 2>/dev/null | sort -u > "$claude_entries"
-  find "$AGENTS_SKILLS" -maxdepth 1 -mindepth 1 -exec basename {} \; 2>/dev/null | sort -u > "$agents_entries"
-
-  # 使用 comm 找出差异（需要已排序）
-  local claude_only=()
-  local agents_only=()
-  local common=()
-
-  while read -r skill; do
-    [ -n "$skill" ] && claude_only+=("$skill")
-  done < <(comm -23 "$claude_entries" "$agents_entries" 2>/dev/null || cat "$claude_entries")
-
-  while read -r skill; do
-    [ -n "$skill" ] && agents_only+=("$skill")
-  done < <(comm -13 "$claude_entries" "$agents_entries" 2>/dev/null || cat "$agents_entries")
-
-  while read -r skill; do
-    [ -n "$skill" ] && common+=("$skill")
-  done < <(comm -12 "$claude_entries" "$agents_entries" 2>/dev/null || echo "")
-
-  # 输出报告
-  echo "=== ~/.claude/skills 独有 (${#claude_only[@]} 个) ==="
-  if [ ${#claude_only[@]} -eq 0 ]; then
-    echo "(无)"
-  else
-    printf '%s\n' "${claude_only[@]}" | sort
-  fi
-  echo ""
-
-  echo "=== ~/.agents/skills 独有 (${#agents_only[@]} 个) ==="
-  if [ ${#agents_only[@]} -eq 0 ]; then
-    echo "(无)"
-  else
-    printf '%s\n' "${agents_only[@]}" | sort
-  fi
-  echo ""
-
-  echo "=== 已同步的相同技能 (${#common[@]} 个) ==="
-  printf '%s\n' "${common[@]}" | sort
-
-  echo ""
-  echo "=== 建议 ==="
-  if [ ${#claude_only[@]} -gt 0 ] || [ ${#agents_only[@]} -gt 0 ]; then
-    echo "运行以下命令同步差异："
-    echo "  sync-skills"
-  else
-    echo "✅ 两个目录完全一致"
-  fi
 }
 
 # ============================================
@@ -287,15 +162,12 @@ cleanup_anomalies() {
 
   local anomalies=()
 
-  for target_dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-    find "$target_dir" -maxdepth 1 -mindepth 1 2>/dev/null | while read -r entry; do
-      local name=$(basename "$entry")
-      # 检测异常命名模式
-      if [[ "$name" == -Users-* ]] || [[ "$name" == *--* ]] || [[ "$name" =~ ^[0-9]+$ ]]; then
-        anomalies+=("$entry")
-      fi
-    done
-  done
+  while IFS= read -r entry; do
+    local name=$(basename "$entry")
+    if [[ "$name" == -Users-* ]] || [[ "$name" == *--* ]] || [[ "$name" =~ ^[0-9]+$ ]]; then
+      anomalies+=("$entry")
+    fi
+  done < <(find "$TARGET_DIR" -maxdepth 1 -mindepth 1 2>/dev/null)
 
   if [ ${#anomalies[@]} -eq 0 ]; then
     log_success "未发现异常命名目录"
@@ -320,35 +192,39 @@ cleanup_anomalies() {
 }
 
 # ============================================
-# 清理无效软链接
+# 复制单个 skill
 # ============================================
-prune_invalid() {
-  log_info "清理已损坏的软链接..."
-  echo ""
+copy_skill() {
+  local skill_name="$1"
+  local source_path="$2"
+  local target_path="$TARGET_DIR/$skill_name"
 
-  local pruned=0
-
-  for target_dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-    find "$target_dir" -maxdepth 1 -type l 2>/dev/null | while read -r link; do
-      local link_target=$(readlink "$link")
-      local skill_name=$(basename "$link")
-
-      # 检查链接是否指向 plugins cache 中的有效路径
-      if ! [ -e "$link_target" ] || ! echo "$link_target" | grep -q "^${PLUGINS_CACHE}/"; then
-        if [ "$DRY_RUN" = true ]; then
-          log_dry "将删除: $link -> $link_target"
-        else
-          rm "$link"
-          log_success "已删除: $link"
-        fi
-        pruned=$((pruned + 1))
-      fi
-    done
-  done
-
-  if [ "$DRY_RUN" = false ]; then
-    log_info "已清理 $pruned 个无效链接"
+  if [ "$DRY_RUN" = true ]; then
+    if [ -d "$target_path" ]; then
+      log_dry "将更新: $skill_name -> $source_path"
+    else
+      log_dry "将创建: $skill_name -> $source_path"
+    fi
+    return 0
   fi
+
+  if [ -d "$target_path" ]; then
+    # 更新已有目录：使用 rsync 增量同步（保留属性，删除多余文件）
+    if command -v rsync &>/dev/null; then
+      rsync -a --delete "$source_path/" "$target_path/"
+    else
+      # 降级到 cp: 先删除再复制
+      rm -rf "$target_path"
+      cp -a "$source_path" "$target_path"
+    fi
+    log_success "已更新: $skill_name"
+  else
+    # 新增目录
+    cp -a "$source_path" "$target_path"
+    log_success "已同步: $skill_name"
+  fi
+
+  SYNCED_COUNT=$((SYNCED_COUNT + 1))
 }
 
 # ============================================
@@ -359,15 +235,15 @@ sync_all_skills() {
 
   ensure_dirs
 
-  # 获取所有 source skills
-  > "$SYNCED_MAP"
-  for target_dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-    find "$target_dir" -maxdepth 1 -type l 2>/dev/null | while read -r link; do
-      local skill_name=$(basename "$link")
-      local link_target=$(readlink "$link")
-      echo "$skill_name|$link_target" >> "$SYNCED_MAP"
-    done
-  done
+  # 构建目标目录映射
+  build_target_map() {
+    > "$TARGET_MAP"
+    while IFS= read -r dir; do
+      local name=$(basename "$dir")
+      echo "$name|$dir" >> "$TARGET_MAP"
+    done < <(find "$TARGET_DIR" -maxdepth 1 -mindepth 1 -type d 2>/dev/null)
+  }
+  build_target_map
 
   # 统计
   local total=$(wc -l < "$SOURCE_MAP" | tr -d ' ')
@@ -380,39 +256,42 @@ sync_all_skills() {
   echo ""
   echo "=== 同步计划 ==="
 
+  local source_entries=()
   while IFS='|' read -r skill_name source_path; do
     [ -z "$skill_name" ] && continue
+    source_entries+=("$skill_name|$source_path")
+  done < "$SOURCE_MAP"
 
-    # 检查是否已同步
-    local existing_target=""
-    if grep -q "^${skill_name}|" "$SYNCED_MAP" 2>/dev/null; then
-      existing_target=$(grep "^${skill_name}|" "$SYNCED_MAP" | head -1 | cut -d'|' -f2-)
-    fi
+  for entry in "${source_entries[@]}"; do
+    IFS='|' read -r skill_name source_path <<< "$entry"
 
-    if [ -n "$existing_target" ]; then
-      if [ "$existing_target" = "$source_path" ]; then
-        log_verbose "✓ $skill_name 已同步到最新版本"
-        skipped=$((skipped + 1))
-      else
-        if [ "$UPDATE_MODE" = true ]; then
-          log_info "$skill_name 发现新版本:"
-          log_info "  当前: $existing_target"
-          log_info "  最新: $source_path"
-          if [ "$AUTO_YES" = true ] || confirm "是否更新？"; then
+    # 检查目标是否已存在
+    if [ -d "$TARGET_DIR/$skill_name" ]; then
+      # 检查是否是最新版本（通过比较内容差异）
+      if command -v rsync &>/dev/null; then
+        # rsync --dry-run 可检测是否有变化
+        if rsync -a --delete --dry-run "$source_path/" "$TARGET_DIR/$skill_name/" 2>/dev/null | grep -q .; then
+          if [ "$UPDATE_MODE" = true ]; then
+            log_info "$skill_name 需要更新"
             to_sync=$((to_sync + 1))
           else
+            log_verbose "$skill_name 内容可能不一致 (使用 --update 更新)"
             skipped=$((skipped + 1))
           fi
         else
-          log_warn "$skill_name 已存在但版本不同 (跳过，使用 --update 更新)"
+          log_verbose "✓ $skill_name 已是最新"
           skipped=$((skipped + 1))
         fi
+      else
+        # 无法使用 rsync 检测，默认标记为已存在
+        log_verbose "✓ $skill_name 已存在"
+        skipped=$((skipped + 1))
       fi
     else
       log_verbose "+ $skill_name 待同步 (新技能)"
       to_sync=$((to_sync + 1))
     fi
-  done < "$SOURCE_MAP"
+  done
 
   echo ""
   log_info "计划: 同步 $to_sync 个 skills, 跳过 $skipped 个"
@@ -431,59 +310,75 @@ sync_all_skills() {
   echo ""
   log_info "开始执行同步..."
 
-  while IFS='|' read -r skill_name source_path; do
-    [ -z "$skill_name" ] && continue
+  for entry in "${source_entries[@]}"; do
+    IFS='|' read -r skill_name source_path <<< "$entry"
+    local target_path="$TARGET_DIR/$skill_name"
 
     # 检查是否需要同步
-    local needs_sync=true
-    local existing_target=""
-    if grep -q "^${skill_name}|" "$SYNCED_MAP" 2>/dev/null; then
-      existing_target=$(grep "^${skill_name}|" "$SYNCED_MAP" | head -1 | cut -d'|' -f2-)
-      if [ "$existing_target" = "$source_path" ]; then
-        needs_sync=false
+    if [ -d "$target_path" ]; then
+      if command -v rsync &>/dev/null; then
+        if ! rsync -a --delete --dry-run "$source_path/" "$target_path/" 2>/dev/null | grep -q .; then
+          continue  # 无变化，跳过
+        fi
+      else
+        # 无 rsync 时，如果 UPDATE_MODE 未开启且目录已存在，跳过
+        if [ "$UPDATE_MODE" != true ]; then
+          continue
+        fi
       fi
     fi
 
-    [ "$needs_sync" = false ] && continue
+    copy_skill "$skill_name" "$source_path"
+  done
+}
 
-    local needs_update=false
-    [ -n "$existing_target" ] && needs_update=true
+# ============================================
+# 验证功能（目录模式）
+# ============================================
+verify_skills() {
+  log_info "验证 skills 完整性"
+  echo ""
 
-    # 在两个目录创建/更新软链接
-    for target_dir in "$CLAUDE_SKILLS" "$AGENTS_SKILLS"; do
-      local target_link="$target_dir/$skill_name"
+  local total=0
+  local valid=0
+  local missing=0
+  local out_of_date=0
 
-      # 检查冲突
-      if [ -e "$target_link" ] && ! [ -L "$target_link" ]; then
-        log_warn "$skill_name 在 $target_dir 存在且为非软链接，跳过"
-        continue
-      fi
+  echo "=== $TARGET_DIR ==="
 
-      if [ "$DRY_RUN" = true ]; then
-        if [ -e "$target_link" ]; then
-          log_dry "将更新: $skill_name -> $target_dir (从 $existing_target 到 $source_path)"
-        else
-          log_dry "将创建: $skill_name -> $target_dir"
-        fi
+  while IFS='|' read -r skill_name source_path; do
+    [ -z "$skill_name" ] && continue
+    total=$((total + 1))
+    local target_path="$TARGET_DIR/$skill_name"
+
+    if [ ! -d "$target_path" ]; then
+      log_error "$skill_name (缺失) -> 应在 $target_path"
+      missing=$((missing + 1))
+      continue
+    fi
+
+    # 检测内容是否有差异
+    if command -v rsync &>/dev/null; then
+      if rsync -a --delete --dry-run "$source_path/" "$target_path/" 2>/dev/null | grep -q .; then
+        log_warn "$skill_name (内容不一致)"
+        out_of_date=$((out_of_date + 1))
       else
-        # 删除旧链接（如果存在）
-        if [ -L "$target_link" ]; then
-          rm "$target_link"
-        fi
-
-        # 创建新链接
-        ln -s "$source_path" "$target_link"
-
-        if [ "$needs_update" = true ]; then
-          log_success "已更新: $skill_name -> $target_dir"
-        else
-          log_success "已同步: $skill_name -> $target_dir"
-        fi
+        log_success "$skill_name"
+        valid=$((valid + 1))
       fi
-    done
-
-    [ "$DRY_RUN" = false ] && SYNCED_COUNT=$((SYNCED_COUNT + 1))
+    else
+      log_success "$skill_name (已存在)"
+      valid=$((valid + 1))
+    fi
   done < "$SOURCE_MAP"
+
+  echo ""
+
+  echo "=== 验证摘要 ==="
+  echo "总计检查: $total 个技能"
+  echo -e "${GREEN}✅ 有效: $valid${NC}"
+  echo -e "${YELLOW}⚠️  需更新: $out_of_date${NC}"
+  echo -e "${RED}❌ 缺失: $missing${NC}"
 }
 
 # ============================================
@@ -500,11 +395,9 @@ generate_report() {
   echo "========================================"
   echo ""
 
-  local claude_count=$(find "$CLAUDE_SKILLS" -maxdepth 1 -mindepth 1 2>/dev/null | wc -l | tr -d ' ')
-  local agents_count=$(find "$AGENTS_SKILLS" -maxdepth 1 -mindepth 1 2>/dev/null | wc -l | tr -d ' ')
+  local target_count=$(find "$TARGET_DIR" -maxdepth 1 -mindepth 1 2>/dev/null | wc -l | tr -d ' ')
 
-  printf "%-30s %8s\n" "~/.claude/skills 总数:" "$claude_count"
-  printf "%-30s %8s\n" "~/.agents/skills 总数:" "$agents_count"
+  printf "%-30s %8s\n" "$TARGET_DIR 总数:" "$target_count"
 
   if [ "$DRY_RUN" = false ]; then
     printf "%-30s %8s\n" "本次同步:" "$SYNCED_COUNT"
@@ -529,12 +422,10 @@ parse_args() {
       -y|--yes) AUTO_YES=true ;;
       --update) UPDATE_MODE=true ;;
       --verify) VERIFY_MODE=true ;;
-      --reconcile) RECONCILE_MODE=true ;;
-      --prune) PRUNE_MODE=true ;;
       --cleanup-anomalies) CLEANUP_ANOMALIES=true ;;
       -h|--help)
         cat << HELP
-$(basename "$0") - 同步 Claude Skills
+$(basename "$0") - 同步 Claude Skills 到 ~/.agents/skills（直接复制模式）
 
 用法: $(basename "$0") [选项]
 
@@ -544,9 +435,7 @@ $(basename "$0") - 同步 Claude Skills
   -q, --quiet             仅显示错误和摘要
   -y, --yes               自动确认所有询问
   --update                更新已有技能到最新版本
-  --verify                验证所有软链接的有效性
-  --reconcile             对比两个目标目录的一致性
-  --prune                 清理已损坏的软链接
+  --verify                验证所有技能的有效性
   --cleanup-anomalies     清理异常命名的目录
   -h, --help              显示此帮助信息
 
@@ -554,7 +443,6 @@ $(basename "$0") - 同步 Claude Skills
   $(basename "$0")                    # 同步缺失的 skills
   $(basename "$0") --dry-run -v      # 预览并显示详情
   $(basename "$0") --update --verify # 更新并验证
-  $(basename "$0") --reconcile       # 检查目录一致性
 HELP
         exit 0
         ;;
@@ -578,11 +466,7 @@ main() {
 
   # 执行模式
   if [ "$VERIFY_MODE" = true ]; then
-    verify_symlinks
-  elif [ "$RECONCILE_MODE" = true ]; then
-    reconcile_directories
-  elif [ "$PRUNE_MODE" = true ]; then
-    prune_invalid
+    verify_skills
   elif [ "$CLEANUP_ANOMALIES" = true ]; then
     cleanup_anomalies
   else
@@ -593,4 +477,3 @@ main() {
 }
 
 main "$@"
-
