@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 .claude/
 .commandcode/
+stock-analysis/.env
+stock-analysis/venv/

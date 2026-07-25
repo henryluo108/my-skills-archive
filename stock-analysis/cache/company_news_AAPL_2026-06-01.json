@@ -1,0 +1,220 @@
+{
+  "timestamp": 1780285181.1115499,
+  "data": {
+    "status": "ok",
+    "symbol": "AAPL",
+    "articles": [
+      {
+        "headline": "Dell unveils $699 XPS 13 laptop in challenge to Apple's MacBook Neo",
+        "summary": "Dell on Sunday unveiled its most affordable laptop, XPS 13, as the PC maker aims to capture ‌market share from Apple's MacBook Neo by attracting students and young professionals.  Starting ‌at $699 and a reduced $599 for students aged 16 and older during the back-to-school season, the ​XPS 13 seeks to offer a superior experience compared to the MacBook Neo, Dell said.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=739d726bf9349bcd0bd460ae8bb2a8ced635ea0df0c21d0198e49dafe5423b4b",
+        "datetime": "2026-05-31T22:53:06+00:00"
+      },
+      {
+        "headline": "Why This Fund Sold $35 Million of Bristow Group Amid a 40% Stock Surge",
+        "summary": "Bristow Group delivers aviation and mission-critical transport services to offshore energy, government, and commercial clients worldwide.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=d4cb3ae9bd01f8028be769e0b4c0dce82935c72c8f8a3449e58c6e9a3a0b8ac9",
+        "datetime": "2026-05-31T18:20:12+00:00"
+      },
+      {
+        "headline": "China Insight: Why Fashion Must Rethink Globalization",
+        "summary": "The answer increasingly lies not in export volume alone, but in supply chain integration, local collaboration, sustainability standards and long-term strategic value.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=e8d3b20f0c46142c7cb17c9f00e7ffa965a9f3612be354c75c884b8a2735ba6a",
+        "datetime": "2026-05-31T17:52:19+00:00"
+      },
+      {
+        "headline": "How Overzealous Option Traders Are Making 3X Leveraged ETFs Look Like Saviors",
+        "summary": "Warning: A key part of the options market you may be relying on is no longer working.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=c5f1db7eb1b0e22f9eeee6ee21c0aea56bd9147edb427428259d6641e923b1d2",
+        "datetime": "2026-05-31T14:30:02+00:00"
+      },
+      {
+        "headline": "How The Apple (AAPL) Narrative Is Shifting With AI Ambitions And Leadership Transition",
+        "summary": "Apple’s modeled fair value has been updated from US$297.88 to US$310.51, a modest shift that signals a recalibration of expectations rather than a wholesale rewrite of the story. The move aligns with recent analyst commentary that considers Apple’s AI roadmap, product refresh cycle, leadership changes, and debates around iPhone demand, China exposure, and cost pressures. As you read on, you will see how these moving pieces shape the evolving narrative and what to watch to stay informed ahead...",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=8226babf01e91aa8f8dce0cdd5d2126378500cef19bc0810b18672259fc32ec4",
+        "datetime": "2026-05-31T13:09:32+00:00"
+      },
+      {
+        "headline": "S&P 500 Dividend Yield Hits 1.08%. The Lowest Payout Rate Since the 1800s Is a Retirement Red Flag.",
+        "summary": "The S&P 500 dividend yield has fallen to 1.08%, a level the index has not seen since the 1800s. For retirees who built their income plan around stock dividends, that number is the financial equivalent of finding out the well in the backyard has gone dry while the water bill keeps climbing. I’ve been writing ... S&P 500 Dividend Yield Hits 1.08%. The Lowest Payout Rate Since the 1800s Is a Retirement Red Flag.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=9daa23f2a87da0bcee288959537b3ba36c7593b125e835e2f8d014d35ebccf75",
+        "datetime": "2026-05-31T12:26:47+00:00"
+      },
+      {
+        "headline": "IPOs are no longer Wall Street's starting line — they're the exit ramp: Chart of the Day",
+        "summary": "Wall Street used to get the growth story early. Now it often only gets the receipt.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=74c05e127ebd009be4af6c9383b7e29d8c7e97e41fba8e687f7281570c4ac920",
+        "datetime": "2026-05-31T11:44:34+00:00"
+      },
+      {
+        "headline": "The June Dog Of The Dow To Buy",
+        "summary": "June 2026 Dogs of the Dow update: Verizon leads dividend value; analysts see 17%â45% gains by 2027.",
+        "source": "SeekingAlpha",
+        "url": "https://finnhub.io/api/news?id=f14932eee59b5f35c752ef6ebde0b21308a2528d7427d9187aa5bf7c0224498d",
+        "datetime": "2026-05-31T10:12:58+00:00"
+      },
+      {
+        "headline": "Apple: We Don't Need No Engineering, We Don't Need No Fold-A-Phone",
+        "summary": "Apple (AAPL) rated Strong Sell: iPhone reliance, slowing device sales, CEO transition and iPhone 18 risks, and stretched valuation/PEG. Read the full analysis here.",
+        "source": "SeekingAlpha",
+        "url": "https://finnhub.io/api/news?id=f51686e37a4c4a9255215a60469cca8350cc6393a05d68dc6cec455539d74fcf",
+        "datetime": "2026-05-31T07:00:00+00:00"
+      },
+      {
+        "headline": "Inside the Ambitious Plan That Actually Made Home Prices in Austin Affordable Again",
+        "summary": "A decade of policy changes in the Texas capital set the stage for a construction boom. The result is that prices are down and sales are up. Other cities are taking notice.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=78bfdd1fdb25bfda48f915eca6daa1ab1320e79b491e778c61cc88b28e25d16c",
+        "datetime": "2026-05-31T07:00:00+00:00"
+      },
+      {
+        "headline": "QQQ’s Hidden Risk: Why the Fund’s Top 5 Holdings Move Together",
+        "summary": "The Invesco QQQ Trust (NASDAQ:QQQ) has ripped higher in the spring rally, climbing 10% in the past month and 19% year to date to trade near $727. That rebound from the early-April volatility spike, when the VIX briefly punched above 25, has been powered almost entirely by the same handful of AI infrastructure names that ... QQQ’s Hidden Risk: Why the Fund’s Top 5 Holdings Move Together",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=0253f46f96010dbfefc01c7662d12716c1650f5d77a02eb740ff309aafd2bf7f",
+        "datetime": "2026-05-30T21:18:26+00:00"
+      },
+      {
+        "headline": "SCHX’s 750 stocks hide a 48% concentration risk most dividend investors overlook",
+        "summary": "The Schwab U.S. Large-Cap ETF (NYSEARCA:SCHX) charges 0.03% a year, holds 750 stocks, and just paid a quarterly distribution of $0.0732 per share on March 30, 2026. For roughly thirty cents a year on every $1,000 invested, SCHX investors get exposure to almost the entire U.S. large-cap market, with income that has arrived on schedule ... SCHX’s 750 stocks hide a 48% concentration risk most dividend investors overlook",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=fbbdd19bd7f2dd016f209917767b14fbba4fb53c38db4539366dd06b4778f6c0",
+        "datetime": "2026-05-30T19:55:12+00:00"
+      },
+      {
+        "headline": "What to Know About This Fund's $32.6 Million Porch Group Purchase",
+        "summary": "This technology-driven firm delivers software and insurance solutions for home services professionals, homebuyers, and homeowners.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=28c3b2e2435d99b39a328e8623937693fd9b9529241c401a423ea1049ed77397",
+        "datetime": "2026-05-30T18:12:16+00:00"
+      },
+      {
+        "headline": "Apple’s next AI test may not be Siri",
+        "summary": "Apple (AAPL) doesn’t have to win the artificial intelligence model competition to win the next phase of AI. That's the bet underlying Bank of America's latest Apple call. Wamsi Mohan, an analyst at BofA, increased his price target on Apple to $380 from $330 and reiterated a Buy rating on May 26. ...",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=fa0668a02a6e149178ba62b1c5813383f52e8fe727ed57ccc21f6444833be72b",
+        "datetime": "2026-05-30T17:17:00+00:00"
+      },
+      {
+        "headline": "Nvidia, Apple, Isaac Newton And How To Trade Power Trends",
+        "summary": "Wondering how to invest in this AI-fueled power trend? Nvidia, Alphabet, Amazon, Apple and Isaac Newton offer guidelines.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=ee5a133e364ef3983170ac90e589150df329c527c3a81e691e84e345008f200d",
+        "datetime": "2026-05-30T15:58:55+00:00"
+      },
+      {
+        "headline": "Apple Inc. (AAPL): Renaissance Technologies Opens New Position",
+        "summary": "We just covered the 12 Best Stocks to Invest In According to Jim Simons’ Renaissance Technologies and Apple Inc. (NASDAQ:AAPL) ranks 3rd on this list. Apple Inc. (NASDAQ:AAPL) has featured intermittently in the 13F portfolio of Renaissance Technologies. The fund first disclosed a stake in the company back in the fourth quarter of 2010. This […]",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=17584e752095e5f2e6daee3c2ae1a8506cbebba4ba87f1c18475645c983f5934",
+        "datetime": "2026-05-30T15:51:58+00:00"
+      },
+      {
+        "headline": "The 10-Year Treasury Yield Approaching 5% Could Reshape SCHG’s Next 12 Months",
+        "summary": "The Schwab U.S. Large-Cap Growth ETF (NYSEARCA:SCHG) closed at around $34, capping a roughly 25% gain over the trailing twelve months and a roughly 5% advance in the past month alone. That rally has occurred against an uncomfortable backdrop: the 10-year Treasury yield just touched nearly 4.7%, the highest reading in the past year. For ... The 10-Year Treasury Yield Approaching 5% Could Reshape SCHG’s Next 12 Months",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=d647c23cfe6f089fcdf1a757d77a11678ef838460ba0efa37d69a9cf4ccd2fae",
+        "datetime": "2026-05-30T15:47:57+00:00"
+      },
+      {
+        "headline": "‘Dinosaur’ Tech Stocks Reborn as AI Fuels $1.7 Trillion Rally",
+        "summary": "(Bloomberg) -- They were all stars of the dot-com era before fading into the background as the bubble burst and a new generation of tech darlings rose to the forefront. But Dell Technologies Inc., Nokia Oyj and Lenovo Group Ltd. are back with a vengeance thanks to the unrelenting artificial intelligence spending boom.Most Read from BloombergStrait of Hormuz Ship Transits Are Rising Thanks to US HelpAmericans Injured in Iranian Missile Strike on Kuwaiti Air BaseCVS Returns Zepbound to Drug Plans",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=1260548e22c3596fe51f2a5140684e5361f748eba249115b70e2e25b92ea5e3a",
+        "datetime": "2026-05-30T13:00:00+00:00"
+      },
+      {
+        "headline": "I worked with Steve Jobs at Apple, where every OS update killed startups. AI founders are about to face the same thing",
+        "summary": "Mill CEO and Nest co-founder Matt Rogers watched Apple render startups obsolete overnight. He says the same dynamic is playing out in AI — and the survival playbook looks familiar.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=e23fa57ed734448c8065ce3415ff64ad641c8ac40baa527900a7070422ec852f",
+        "datetime": "2026-05-30T12:30:00+00:00"
+      },
+      {
+        "headline": "MarketBeat Week in Review – 05/25 - 05/29",
+        "summary": "Stocks made a strong rally with tech stocks leading the way; investors also eyed a potential extension to the ceasefire between the U.S. and Iran",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=b4c8bf33374ca26731182365ef572a77d4e3da59ac79c4b2b0911d4638a37c83",
+        "datetime": "2026-05-30T11:00:00+00:00"
+      },
+      {
+        "headline": "Ritholtz's Josh Brown explains the launch of Porterhouse strategy",
+        "summary": "Josh Brown, CNBC Contributor and Ritholtz Wealth Management CEO, sits down with CNBC's Yun Li to talk the philosophy behind Ritholtz's new SMA offering, Porterhouse.",
+        "source": "CNBC",
+        "url": "https://finnhub.io/api/news?id=ab1307171b442f9871ae1961c08f0bae9d57412bd6854cca8aa5c49a7b2890d9",
+        "datetime": "2026-05-30T08:56:10+00:00"
+      },
+      {
+        "headline": "Could Agentic AI Be Apple's Next Big Tailwind?",
+        "summary": "Those who bet against the iPhone maker usually lose.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=b1cbab8ebe2ac9d93ee70d8087f8896db26ebe0dd1ac9f61559c534bde4e9384",
+        "datetime": "2026-05-30T07:50:00+00:00"
+      },
+      {
+        "headline": "Here Are the 3 Cheapest Magnificent Seven Stocks According to a Popular Metric. Are They Buys?",
+        "summary": "The market may be overlooking attractive opportunities, here.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=1f2d8ab50f12e8336e1dec69995dd5eae1578a79be2f46a3ff0c5b0f54b79606",
+        "datetime": "2026-05-30T06:20:00+00:00"
+      },
+      {
+        "headline": "The Magnitude Of The Numbers Is Just Mindboggling: 12 U.S. Companies, $30 Trillion",
+        "summary": "Adding Walmart, the 12 US companies have a market cap of $30 trillion â roughly 43% of the total market capitalization of all S&P 500 stocks. Read more here.",
+        "source": "SeekingAlpha",
+        "url": "https://finnhub.io/api/news?id=f4a6389c9a5bbe35e7645756c2bcb596e888b3a9f4685db9fe3637fea2ccde4a",
+        "datetime": "2026-05-30T01:55:00+00:00"
+      },
+      {
+        "headline": "YMAG Bundles YieldMax’s Magnificent Seven Strategy Into One Ticker, And the NAV Decay Compounds Across All Seven",
+        "summary": "The pitch behind YieldMax Magnificent 7 Fund of Option Income ETFs (NYSEARCA:YMAG) is intuitive: own all seven Magnificent Seven names through a single ticker, collect a fat weekly distribution, and let YieldMax run synthetic covered calls in the background. YMAG bundles seven single-stock YieldMax sleeves on Apple, Microsoft, Alphabet, Amazon, Meta, NVIDIA, and Tesla into ... YMAG Bundles YieldMax’s Magnificent Seven Strategy Into One Ticker, And the NAV Decay Compounds Across All Seven",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=f863992fd70b56df67588fae4b42e0d25b49a1922837b4f5200b22c51514a480",
+        "datetime": "2026-05-30T00:35:21+00:00"
+      },
+      {
+        "headline": "Stock Market Today, May 29: Microsoft Rises as $37 Billion AI Run Rate Highlights Cloud Growth",
+        "summary": "The $37 billion AI run rate gives Microsoft a clearer monetization benchmark, while in-house models could help manage the cost of serving AI demand across Azure and Microsoft 365.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=50cda74a204b144cb43ce6f1b31003ccdb0e897ff19d982b45da90aa16db8f0d",
+        "datetime": "2026-05-29T23:48:43+00:00"
+      },
+      {
+        "headline": "These 2 Tech Titans Just Declared Dividend Raises. Should You Buy One or Both?",
+        "summary": "One of the pair is boosting its payout 25-fold.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=4f15f5ae405ed4abc95cf42e84cf486030c2db675404e59e774f7b4fa8ff6e96",
+        "datetime": "2026-05-29T21:20:00+00:00"
+      },
+      {
+        "headline": "Apple AI Shift And Huawei Chips Test Valuation And Growth Expectations",
+        "summary": "Apple announced AI-driven accessibility upgrades across its devices and plans a major Siri overhaul that will make artificial intelligence more central to everyday use. The company is rolling out these features as Huawei introduces its LogicFolding semiconductor approach, raising competitive pressure in China's premium smartphone market. These developments come as NasdaqGS:AAPL trades at $312.51, with the stock up 2.5% over the past week and 56.9% over the past year. Recent AI...",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=08e7a58eac0d5cd2ccb15ee00836c1ac371cc8a54f8bb2ff05355a0d4a230c5f",
+        "datetime": "2026-05-29T21:10:06+00:00"
+      },
+      {
+        "headline": "The Memory Shortage Is Just Beginning. The Consumer Pain Is Already Here.",
+        "summary": "Memory prices for PCs, smartphones, and gaming consoles are spiking. Consumers will bear the brunt of the inflation.",
+        "source": "Yahoo",
+        "url": "https://finnhub.io/api/news?id=d039314f1e9934e184d31f65c5d29b1671209e502edfcb7954a13ba3cb522e86",
+        "datetime": "2026-05-29T20:46:00+00:00"
+      },
+      {
+        "headline": "Which dow jones stocks are moving on Friday?",
+        "summary": "Uncover the latest developments among dow jones stocks in today's session. Stay tuned to the dow jones index's top gainers and losers on Friday.",
+        "source": "ChartMill",
+        "url": "https://finnhub.io/api/news?id=307ca33b28586ceb0be655c992ec7e9352d21a9719102052a442a9830ce0b7d8",
+        "datetime": "2026-05-29T19:10:02+00:00"
+      }
+    ],
+    "count": 30
+  }
+}
