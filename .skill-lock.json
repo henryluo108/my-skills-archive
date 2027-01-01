@@ -1,115 +1,77 @@
 {
-  "version": 3,
-  "skills": {
-    "agent-browser": {
-      "source": "vercel-labs/agent-browser",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
-      "skillPath": "skills/agent-browser/SKILL.md",
-      "skillFolderHash": "121eecacd86c0aab06aef5cd4663e80c5397cd41",
-      "installedAt": "2026-04-23T02:46:35.598Z",
-      "updatedAt": "2026-04-23T02:46:35.598Z"
-    },
-    "find-skills": {
-      "source": "vercel-labs/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/vercel-labs/skills.git",
-      "skillPath": "skills/find-skills/SKILL.md",
-      "skillFolderHash": "3013fdeb8a11b10b1eb795ec3ae8bfca38f7c26d",
-      "installedAt": "2026-04-23T02:46:42.140Z",
-      "updatedAt": "2026-04-23T02:46:42.140Z"
-    },
-    "tavily-search": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-search/SKILL.md",
-      "skillFolderHash": "74e6f8996fa49a3ebe8aa8f3dbddc4a2c2b5e5e4",
-      "installedAt": "2026-05-10T13:04:15.260Z",
-      "updatedAt": "2026-05-10T13:04:15.260Z"
-    },
-    "tavily-extract": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-extract/SKILL.md",
-      "skillFolderHash": "5de24876e7faa5789ba64c4c07ed32e4bcfe2f4b",
-      "installedAt": "2026-05-10T13:04:15.261Z",
-      "updatedAt": "2026-05-10T13:04:15.261Z"
-    },
-    "tavily-cli": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-cli/SKILL.md",
-      "skillFolderHash": "6717ea654907d29e696c68fec83bd0548d93371a",
-      "installedAt": "2026-05-10T13:04:15.261Z",
-      "updatedAt": "2026-05-10T13:04:15.261Z"
-    },
-    "tavily-crawl": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-crawl/SKILL.md",
-      "skillFolderHash": "c61d2277d4279fc44c5dcb50d2e8801ce2e16f1f",
-      "installedAt": "2026-05-10T13:04:15.261Z",
-      "updatedAt": "2026-05-10T13:04:15.261Z"
-    },
-    "tavily-dynamic-search": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-dynamic-search/SKILL.md",
-      "skillFolderHash": "41c64e339c7480409424a7a6f15fc1cc7c9a1c37",
-      "installedAt": "2026-05-10T13:04:15.261Z",
-      "updatedAt": "2026-05-10T13:04:15.261Z"
-    },
-    "tavily-map": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-map/SKILL.md",
-      "skillFolderHash": "ab5d8fa7f3db58ebee1907357b66159a54bcd1a2",
-      "installedAt": "2026-05-10T13:04:15.262Z",
-      "updatedAt": "2026-05-10T13:04:15.262Z"
-    },
-    "tavily-research": {
-      "source": "tavily-ai/skills",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/tavily-ai/skills.git",
-      "skillPath": "skills/tavily-research/SKILL.md",
-      "skillFolderHash": "fa87e5a0c7bb3f4cffe75a65189f16a4271f9c41",
-      "installedAt": "2026-05-10T13:04:15.262Z",
-      "updatedAt": "2026-05-10T13:04:15.262Z"
-    },
-    "qiaomu-paper-interpreter": {
-      "source": "joeseesun/qiaomu-paper-interpreter",
-      "sourceType": "github",
-      "sourceUrl": "https://github.com/joeseesun/qiaomu-paper-interpreter.git",
-      "skillPath": "SKILL.md",
-      "skillFolderHash": "b972bed7f29b036dfd86ca59fd994cb51ba4daa6",
-      "installedAt": "2026-06-01T13:11:40.668Z",
-      "updatedAt": "2026-06-01T13:11:40.668Z"
-    }
-  },
   "dismissed": {
     "findSkillsPrompt": true
   },
   "lastSelectedAgents": [
     "amp",
-    "antigravity",
     "cline",
     "codex",
     "cursor",
-    "deepagents",
-    "dexto",
-    "firebender",
+    "droid",
+    "fx",
     "gemini-cli",
     "github-copilot",
-    "kimi-cli",
+    "goose",
+    "kilo",
+    "kimi-code-cli",
     "opencode",
+    "pi",
     "warp",
     "zed",
-    "claude-code"
-  ]
+    "zencoder"
+  ],
+  "lastSelectedScope": "global",
+  "skills": {
+    "agent-browser": {
+      "commit": "e461e8e92fc8b90d1952259f52b0351045ee6594",
+      "installedAt": "2026-04-23T02:46:35.598Z",
+      "pluginName": "agent-browser",
+      "skillFolderHash": "e1c4aba8ccbebe60881bd234b1bd11dce01e4cc2",
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-browser.git",
+      "updatedAt": "2026-12-28T09:13:51.685Z"
+    },
+    "find-skills": {
+      "commit": "cf40f6eb937e8ec9212250622e95d59b276f6802",
+      "installedAt": "2026-04-23T02:46:42.140Z",
+      "skillFolderHash": "6cb366873ddff7901347c9518a34e9c0a828eaa0",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/skills.git",
+      "updatedAt": "2026-12-25T07:52:06.104Z"
+    },
+    "qiaomu-paper-interpreter": {
+      "installedAt": "2026-06-01T13:11:40.668Z",
+      "skillFolderHash": "b972bed7f29b036dfd86ca59fd994cb51ba4daa6",
+      "skillPath": "SKILL.md",
+      "source": "joeseesun/qiaomu-paper-interpreter",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/joeseesun/qiaomu-paper-interpreter.git",
+      "updatedAt": "2026-06-01T13:11:40.668Z"
+    },
+    "tavily-research": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "installedAt": "2026-05-10T13:04:15.262Z",
+      "skillFolderHash": "53b72b1c2255a82538e355d912ad4c42c2622e36",
+      "skillPath": "skills/tasks/tavily-research/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tavily-ai/skills.git",
+      "updatedAt": "2026-12-25T07:52:08.220Z"
+    },
+    "tavily-search": {
+      "commit": "7805c202e844e1542d54a2458dbcec8e08245eef",
+      "installedAt": "2026-05-10T13:04:15.260Z",
+      "skillFolderHash": "e149aea1333b2a9a3e89770b921bce5e02206116",
+      "skillPath": "skills/core/tavily-search/SKILL.md",
+      "source": "tavily-ai/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tavily-ai/skills.git",
+      "updatedAt": "2026-12-25T07:52:07.411Z"
+    }
+  },
+  "version": 3
 }

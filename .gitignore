@@ -3,5 +3,8 @@ __pycache__/
 *.pyc
 .claude/
 .commandcode/
+
+# paper-classifier 运行日志
+skills/paper-classifier/*.jsonl
 stock-analysis/.env
 stock-analysis/venv/
