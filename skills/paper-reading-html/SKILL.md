@@ -41,29 +41,50 @@ with pdfplumber.open("论文路径.pdf") as pdf:
 
 > **重要：** 必须逐页提取并保留页码标记，以便后续定位引用信息。特别关注：标题、摘要、引言、方法章节、实验章节。
 
-#### 2.2 提取论文中的图片
+#### 2.2 按需精准裁剪论文图表（禁止整页截图）
 
-使用 `pdftoppm` 按页渲染为整页高清图片。由于学术论文的图表通常与正文高度混合且多为矢量图形，**整页截图是最可靠的方案** — 图中包含上下文，读者可以直接从截图中辨认图表位置。
+**禁止用 `pdftoppm` 或任何工具渲染/保存整页 PDF 到 `figures/`。** 整页截图浪费 HTML 版面（混入双栏正文和大片留白）且占用大量磁盘。使用内置脚本 `<skill_dir>/scripts/pdf_figures.py`（基于 PyMuPDF 按坐标直接从矢量 PDF 渲染局部区域），**只生成 HTML 中真正引用的 Figure/Table 局部图**。
 
-```bash
-# 安装 poppler-utils（如果尚未安装）
-brew install poppler  # macOS
+先确认依赖（已装则跳过）：`python3 -c "import fitz, PIL"`，缺失时 `pip3 install pymupdf pillow`。
 
-# 定义论文名的 kebab-case slug（不含空格，全小写，用 - 连接）
-PAPER="论文名-kebab-case"
+**工作流程：**
 
-# 逐页渲染为 PNG，200 DPI 保证清晰度
-mkdir -p "<output_dir>/figures"
-pdftoppm -r 200 -png "<论文路径.pdf>" "<output_dir>/figures/page"
+1. **列出候选图表及自动推断的裁剪框**（`bbox` 为 PDF points 坐标，左上角原点，页码 1-based）：
+   ```bash
+   SKILL_DIR="<本技能所在目录>"
+   SCRIPT="$SKILL_DIR/scripts/pdf_figures.py"
+   python3 "$SCRIPT" "<论文.pdf>" list --pages 1-12
+   ```
+2. **核对不确定的裁剪框**（多子图、纯矢量文字图、相邻图表间距近时）：仅在临时目录（如 `$COMMANDCODE_SCRATCHPAD` 或 `/tmp`，**绝不放进 `figures/`**）生成带坐标网格和候选红框的单页预览，用视觉工具查看并微调坐标，用完删除：
+   ```bash
+   python3 "$SCRIPT" "<论文.pdf>" preview --page 4 --bbox "48,76,300,220" --out /tmp/p4-grid.png
+   ```
+3. **按 caption 或精确坐标批量裁剪**（默认 200 DPI、WebP quality=88，单图通常仅 10–60KB）：
+   - `--caption "Figure 1"`：按图表编号自动定位（可重复传入多个）
+   - `--box "页码:x0,y0,x1,y1:名称"`：按精确坐标裁剪页面任意局部区域（可重复传入，支持自定义名称）
+   - 默认把 caption 一并裁入便于读者对照编号；不需要时加 `--no-caption`
 
-# 重命名为带论文名前缀的格式
-for f in <output_dir>/figures/page-*.png; do
-    mv "$f" "${f//page/$PAPER-page}"
-done
-# 重命名后文件：{PAPER}-page-1.png, {PAPER}-page-2.png, ...
-```
+   ```bash
+   PAPER="论文名-kebab-case"
+   python3 "$SCRIPT" "<论文.pdf>" crop \
+     --caption "Figure 1" --caption "Figure 2" \
+     --box "8:310,70,545,205:fig-3-right" \
+     --out-dir "<output_dir>/figures" --prefix "$PAPER"
+   ```
+   命令输出 JSON 列表，其中 `file` 字段即为 HTML 中应引用的相对路径。若需无损位图可加 `--format png`。
 
-> **重要：** 所有图片必须保存到与输出 HTML 同目录的 `figures/` 子目录下，并添加论文名 kebab-case 前缀（如 `figures/scaling-transformers-for-discriminative-recommendation-via-generative-pretraining-page-1.png`），以便区分不同论文的图片。HTML 中使用相对路径引用。参考文献及附录部分不需要保存图片。
+4. **（可选）完全无外部图片目录模式**：在 `crop` 时加 `--data-uri`（可同时指定 `--manifest /tmp/figs.json`，不指定则写到 `<out-dir>/data_uris.json`）。脚本把 base64 写入 manifest 而不打印到 stdout（避免撑爆上下文），stdout 只返回每项的 `placeholder`（如 `{{data_uri:figure-1}}`）。生成 HTML 时先用 `{{data_uri:...}}` 作 `<img src>` 占位符，最后用一段 Python 读取 manifest 替换占位符并删除临时 manifest 和空目录，实现单文件彻底自包含：
+   ```python
+   import json, pathlib
+   m = json.loads(pathlib.Path("/tmp/figs.json").read_text())
+   p = pathlib.Path("笔记.html")
+   html = p.read_text(encoding="utf-8")
+   for item in m:
+       html = html.replace(item["placeholder"], item["data_uri"])
+   p.write_text(html, encoding="utf-8")
+   ```
+
+> **嵌入 HTML 建议格式：** 使用模板中的 `.paper-figure` 结构，并在 `figcaption` 注明原始页码方便回溯，例如 `<figure class="paper-figure"><img src="figures/{PAPER}-figure-1.webp" alt="Figure 1"><figcaption>Figure 1（原文第 3 页）：...简短说明</figcaption></figure>`。图片必须在 HTML 中显著位置嵌入关键 Figure/Table，不可省略，但也只保存被嵌入的那些局部图。
 
 ### 3. 生成 HTML 输出
 
@@ -173,9 +194,9 @@ HTML 中必须包含以下 JavaScript 交互：
 - 示例：`2025-Scaling Transformers for Discriminative Recommendation via Generative Pretraining.html`
 
 #### 4.2 图片资源
-- 论文图片保存在同目录下的 `figures/` 子目录
-- HTML 中使用相对路径引用：`figures/fig1.png`
-- 图片名称使用数字索引或 Figure 编号
+- 仅保存被 HTML 实际引用的局部裁剪图，位于同目录下的 `figures/` 子目录（或使用 `--data-uri` 完全内联，不建目录）
+- HTML 中使用相对路径引用：`figures/{论文名-kebab-case}-figure-1.webp`
+- 图片名称默认带论文名前缀和 Figure/Table 编号（如 `{PAPER}-figure-1.webp`），禁止保存整页截图
 
 #### 4.3 HTML 要求
 - **完全自包含**：所有 CSS 和 JS 内联在单个 HTML 文件中
@@ -197,5 +218,5 @@ HTML 中必须包含以下 JavaScript 交互：
 4. **复现级别**：方法设计部分必须详细到可以复现的程度
 5. **批判性思维**：既要总结优点，也要分析局限性和潜在问题
 6. **HTML 生成**：**必须参考 `assets/template.html` 的完整结构来生成**，确保所有 CSS/JS 交互代码完整可用
-7. **图片处理**：使用 pdftoppm 按页渲染整页截图（200 DPI），重命名为 `{论文名-kebab-case}-page-X.png` 格式。嵌入 HTML 时通过 `figures/{论文名-kebab-case}-page-X.png` 引用。图表必须在 HTML 中显著位置嵌入，不可省略
+7. **图片处理**：必须使用 `scripts/pdf_figures.py` 只裁剪并保存 HTML 实际引用的图表局部区域（默认 200 DPI WebP，命名 `{论文名-kebab-case}-figure-X.webp`），通过 `figures/{论文名-kebab-case}-figure-X.webp` 相对路径或 `--data-uri` 内联引用。自动裁剪框不准时用 `preview` 在临时目录核对坐标并用 `--box` 精确指定。严禁整页渲染保存，严禁把预览网格图留在 `figures/` 中
 8. **KaTeX 公式**：所有数学公式必须使用 KaTeX 语法（`$...$` / `$$...$$`），不要使用纯文本或 Unicode 替代
