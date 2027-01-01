@@ -29,13 +29,21 @@ flowchart TD
     HighConfidence -->|是| Auto[自动移动到推荐目录]
     HighConfidence -->|否| Suggest[提供多选项+置信度]
 
+    Auto --> CrossDomain{还有交叉领域候选?}
+    CrossDomain -->|是| Symlink[在相关目录创建同名软链接]
+    CrossDomain -->|否| Log[记录操作日志]
+    Symlink --> Log
+
     Suggest --> User{用户确认?}
     User -->|选择选项| Move[执行移动操作]
     User -->|拒绝所有| Skip[跳过该文件]
     User -->|创建新目录| NewDir[创建并移动到新目录]
 
-    Auto --> Log[记录操作日志]
-    Move --> Log
+    Move --> CrossDomain2{还有交叉领域候选?}
+    CrossDomain2 -->|是| Symlink2[询问并创建同名软链接]
+    CrossDomain2 -->|否| Log
+    Symlink2 --> Log
+
     Skip --> Next{还有未处理文件?}
     NewDir --> Log
     Log --> Next
@@ -80,7 +88,38 @@ classify_papers.py --dir . --log organize_log_$(date +%Y-%m-%d).jsonl
 08_ML_Foundation/     → 机器学习基础
 ```
 
-### 3. Confidence-Based Recommendations
+### 3. Cross-Domain Handling (交叉领域软链接)
+
+当一篇论文可能同时适合多个目录（例如同时属于推荐系统召回和信息检索）时，分类器会：
+
+- 将论文**移动到一个主目录**（置信度最高的那个 / 用户选择的那个）
+- 在**其他相关目录下创建同名软链接**，指向真实文件
+
+这样论文只存储一份（主目录），但从每个相关目录都能找到它，且不占用额外磁盘空间。
+
+```
+文件: 2026-CrossDomain- Multimodal Retrieval for Recommendation.pdf
+
+主目录: 01_Recsys/Retrieval/   [置信度: 0.90]
+交叉领域软链接:
+  - 02_IR_Search/2026-CrossDomain-....pdf  -> ../01_Recsys/Retrieval/2026-....pdf
+  - 04_CV/2026-CrossDomain-....pdf         -> ../01_Recsys/Retrieval/2026-....pdf
+```
+
+**规则:**
+- 只对置信度 ≥ 0.4 的其他候选目录创建软链接
+- 跳过主目录本身
+- 跳过主目录的父级（文件已在其中，不重复）
+- 父级/子级同时命中时，只保留最具体的子级
+- 软链接使用相对路径，保证整个库可移植
+- 链接名与主目录中的文件名保持一致
+
+**触发方式:**
+- 自动模式：主目录置信度 ≥ 阈值时自动创建软链接
+- 交互模式：用户选择目录后，询问是否为其交叉领域候选目录创建软链接
+- `--dry-run`：只预览将创建的软链接，不实际执行
+
+### 4. Confidence-Based Recommendations
 
 为每个PDF文件提供多个分类选项：
 
@@ -100,7 +139,7 @@ classify_papers.py --dir . --log organize_log_$(date +%Y-%m-%d).jsonl
 请选择 (1/2/3/skip/new):
 ```
 
-### 4. Smart New Directory Creation
+### 5. Smart New Directory Creation
 
 当无法匹配现有目录时，自动建议新分类：
 
@@ -115,12 +154,13 @@ C) 子目录扩展: 01_Recsys/Graph_Enhanced/  (在Recsys下创建子类)
 请选择 (A/B/C/skip):
 ```
 
-### 5. Comprehensive Logging
+### 6. Comprehensive Logging
 
 所有操作记录到JSON Lines格式日志：
 
 ```json
 {"timestamp": "2026-02-03T21:30:00", "action": "moved", "file": "2020-ColBERT.pdf", "source": ".", "target": "01_Recsys/Retrieval/", "confidence": 0.95, "reason": "ColBERT is a dense retrieval model for passage search", "mode": "auto"}
+{"timestamp": "2026-02-03T21:30:01", "action": "symlinked", "file": "2020-ColBERT.pdf", "source": "01_Recsys/Retrieval", "target": "02_IR_Search", "confidence": 0.75, "reason": "cross-domain paper: same-named symlink", "mode": "auto"}
 {"timestamp": "2026-02-03T21:31:00", "action": "created_dir", "path": "09_GNN/", "reason": "Detected new topic: Graph Neural Networks"}
 {"timestamp": "2026-02-03T21:32:00", "action": "skipped", "file": "unclear-paper.pdf", "reason": "user_choice"}
 ```
@@ -217,7 +257,7 @@ This skill includes specialized resource directories:
 
 - **无文本PDF**: 仅基于文件名分类，置信度降低
 - **扫描版PDF**: 提示用户手动分类
-- **多主题论文**: 选择最匹配的主类别，记录次要主题
+- **多主题论文**: 移到最匹配的主类别，并在其他相关目录创建同名软链接（交叉领域）
 - **同名文件**: 检测到冲突时询问用户是否覆盖
 
 ### Safety Guarantees

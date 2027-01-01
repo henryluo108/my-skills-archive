@@ -43,69 +43,27 @@ with pdfplumber.open("论文路径.pdf") as pdf:
 
 #### 2.2 提取论文中的图片
 
-优先使用 `pdfimages`（poppler-utils 自带，速度最快、保留原始质量）：
+使用 `pdftoppm` 按页渲染为整页高清图片。由于学术论文的图表通常与正文高度混合且多为矢量图形，**整页截图是最可靠的方案** — 图中包含上下文，读者可以直接从截图中辨认图表位置。
 
 ```bash
-# 确保输出目录存在
+# 安装 poppler-utils（如果尚未安装）
+brew install poppler  # macOS
+
+# 定义论文名的 kebab-case slug（不含空格，全小写，用 - 连接）
+PAPER="论文名-kebab-case"
+
+# 逐页渲染为 PNG，200 DPI 保证清晰度
 mkdir -p "<output_dir>/figures"
-
-# 提取所有嵌入图片
-pdfimages -all -png "<论文路径.pdf>" "<output_dir>/figures/img"
-# 生成文件：img-000.png, img-001.png, ...
-
-# 同时列出图片信息（含尺寸、类型）
-pdfimages -list "<论文路径.pdf>"
-```
-
-如果 `pdfimages` 不可用，回退方案：使用 `pdftoppm` 渲染页面为图片，然后使用 PyMuPDF 按标题文本自动裁剪图表区域：
-
-```python
-import fitz  # PyMuPDF
-import os, re
-
-doc = fitz.open("论文路径.pdf")
-output_dir = "<output_dir>/figures"
-os.makedirs(output_dir, exist_ok=True)
-
-for page_num in range(len(doc)):
-    page = doc[page_num]
-    text = page.get_text()
-    
-    # 搜索 Figure/Table 标题
-    for match in re.finditer(r'(Figure|Fig\.|Table)\s*(\d+)[\s:：.\-]*(.+?)(?=\n|$)', text, re.IGNORECASE):
-        fig_type = match.group(1)
-        fig_num = match.group(2)
-        caption = match.group(3).strip()
-        
-        # 定位标题在页面上的位置
-        search_results = page.search_for(match.group(0))
-        if not search_results:
-            continue
-        
-        caption_rect = search_results[0]
-        
-        # 向上扩展裁剪区域（图表通常在标题上方）
-        crop_height = 500 if fig_type.lower().startswith('fig') else 350
-        y0 = max(0, caption_rect.y0 - crop_height)
-        y1 = caption_rect.y1 + 20
-        x0 = max(0, caption_rect.x0 - 20)
-        x1 = min(page.rect.width, caption_rect.x1 + 20)
-        
-        clip = fitz.Rect(x0, y0, x1, y1)
-        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip)
-        
-        filename = f"{'fig' if 'fig' in fig_type.lower() else 'tbl'}{fig_num}.png"
-        pix.save(os.path.join(output_dir, filename))
-```
-
-**第三步回退方案（pdftoppm 渲染整页）：**
-```bash
-# 逐页渲染为PNG
 pdftoppm -r 200 -png "<论文路径.pdf>" "<output_dir>/figures/page"
-# 生成文件：page-1.png, page-2.png, ...
+
+# 重命名为带论文名前缀的格式
+for f in <output_dir>/figures/page-*.png; do
+    mv "$f" "${f//page/$PAPER-page}"
+done
+# 重命名后文件：{PAPER}-page-1.png, {PAPER}-page-2.png, ...
 ```
 
-> **重要：** 所有图片必须保存到与输出 HTML 同目录的 `figures/` 子目录下。HTML 中使用相对路径 `figures/xxx.png` 引用。
+> **重要：** 所有图片必须保存到与输出 HTML 同目录的 `figures/` 子目录下，并添加论文名 kebab-case 前缀（如 `figures/scaling-transformers-for-discriminative-recommendation-via-generative-pretraining-page-1.png`），以便区分不同论文的图片。HTML 中使用相对路径引用。参考文献及附录部分不需要保存图片。
 
 ### 3. 生成 HTML 输出
 
@@ -157,6 +115,7 @@ pdftoppm -r 200 -png "<论文路径.pdf>" "<output_dir>/figures/page"
 - 本文的解决方案（1-2段）
 - 关键贡献列表（编号列表）
 - 如有相关图片，嵌入 Figure 1
+- 尽量控制在 1500 字以内
 
 **2️⃣ 方法详解（重点章节）**
 - 使用 Tab 切换组织内容：
@@ -165,6 +124,7 @@ pdftoppm -r 200 -png "<论文路径.pdf>" "<output_dir>/figures/page"
   - **公式（Formulas）**：关键公式用 KaTeX 渲染，附带通俗解释
 - 每个子节如有对应图片，嵌入相关 Figure/Table
 - 公式示例：`$$ \mathcal{L} = -\sum \log P(y|x) $$`
+- 每个子节尽量以讲清楚做法为基本要求，每个子节字数不超过 3000 字
 
 **3️⃣ 实验分析**
 - 实验设置：数据集、对比方法、评估指标
@@ -237,5 +197,5 @@ HTML 中必须包含以下 JavaScript 交互：
 4. **复现级别**：方法设计部分必须详细到可以复现的程度
 5. **批判性思维**：既要总结优点，也要分析局限性和潜在问题
 6. **HTML 生成**：**必须参考 `assets/template.html` 的完整结构来生成**，确保所有 CSS/JS 交互代码完整可用
-7. **图片处理**：尽量提取并使用论文中的图表，显著位置嵌入，不可省略
+7. **图片处理**：使用 pdftoppm 按页渲染整页截图（200 DPI），重命名为 `{论文名-kebab-case}-page-X.png` 格式。嵌入 HTML 时通过 `figures/{论文名-kebab-case}-page-X.png` 引用。图表必须在 HTML 中显著位置嵌入，不可省略
 8. **KaTeX 公式**：所有数学公式必须使用 KaTeX 语法（`$...$` / `$$...$$`），不要使用纯文本或 Unicode 替代

@@ -120,13 +120,29 @@ When no existing category matches well (max confidence < 0.4):
 
 ## Edge Cases
 
-### Ambiguous Papers
-**Scenario:** Paper spans multiple domains (e.g., "Graph-based Recommender Systems")
+### Ambiguous Papers (交叉领域)
+**Scenario:** Paper spans multiple domains (e.g., "Graph-based Recommender Systems", "Multimodal Retrieval for Recommendation")
 
 **Strategy:**
-- Primary category: Dominant domain by keyword count
-- Record secondary category in log's `metadata` field
-- Consider suggesting existing hybrid directory or creating new cross-domain dir
+- Move the paper to its single **primary category** (highest-confidence match / user's choice)
+- Create a **same-named symlink** in each other relevant category so it's discoverable from every applicable domain
+- The physical file is stored only once; secondary placements are relative symlinks
+- See "Cross-Domain Symlink Rules" below for the exact threshold logic
+
+### Cross-Domain Symlink Rules
+When a paper fits multiple categories, `filter_cross_domain_targets()` decides which directories receive a symlink:
+
+- **Minimum symlink threshold:** 0.40 — only candidates scoring ≥ 0.40 are linked
+- **Primary excluded:** the directory the file was moved into gets no self-link
+- **Ancestors skipped:** if the primary lives inside a candidate (e.g., primary `01_Recsys/Retrieval`, candidate `01_Recsys`), the parent is redundant and skipped
+- **Deepest wins:** when both a parent and a child qualify, only the more specific child is kept
+- **Symlink naming:** identical to the source filename in the primary directory
+- **Portability:** symlinks are relative (`../01_Recsys/Retrieval/file.pdf`) so the collection can be moved between machines
+
+**Threshold (configurable):**
+```python
+SYMLINK_THRESHOLD = 0.40   # Below this → no cross-domain link for that candidate
+```
 
 ### Survey/Review Papers
 **Pattern:** High occurrence of "survey", "review", "overview", "taxonomy"

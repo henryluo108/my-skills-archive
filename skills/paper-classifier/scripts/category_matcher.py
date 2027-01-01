@@ -300,6 +300,54 @@ class CategoryMatcher:
         reason_str = f"matches {subdir} patterns ({', '.join(reasons)})" if reasons else "weak match"
         return score, reason_str
 
+    def filter_cross_domain_targets(self, matches: List[CategoryMatch],
+                                    primary_path: str,
+                                    symlink_threshold: float = 0.4) -> List[str]:
+        """
+        Given ranked matches and the chosen primary placement directory, return the
+        other candidate paths that should receive a symlink for a cross-domain paper.
+
+        A paper that fits multiple categories is moved into its primary directory and a
+        same-named symlink is created in each of the other relevant directories.
+
+        Rules:
+          - Only candidates scoring >= symlink_threshold are considered.
+          - The primary path itself is excluded.
+          - A candidate that is an ancestor of the primary is skipped (the file already
+            lives inside it, so a link would be redundant).
+          - When both a parent and a more specific child qualify, only the deepest child
+            is kept (e.g. link in 01_Recsys/Retrieval but not also in 01_Recsys).
+
+        Returns:
+            List of target directory paths (relative), sorted by match confidence.
+        """
+        primary_parts = Path(primary_path).parts
+
+        raw = []
+        for m in matches:
+            if m.path == primary_path or m.confidence < symlink_threshold:
+                continue
+            cand_parts = Path(m.path).parts
+            # Skip candidates that are ancestors of the primary (redundant).
+            if cand_parts == primary_parts[:len(cand_parts)]:
+                continue
+            raw.append((m.path, m.confidence, cand_parts))
+
+        # Prefer deepest (most specific) candidates; drop their ancestors.
+        raw.sort(key=lambda x: (len(x[2]), -x[1]), reverse=True)
+        kept = []
+        for path, _, parts in raw:
+            redundant = any(
+                parts == Path(k).parts[:len(parts)] for k in kept
+            )
+            if not redundant:
+                kept.append(path)
+
+        # Restore order by match confidence (highest first).
+        conf = {m.path: m.confidence for m in matches}
+        kept.sort(key=lambda p: -conf.get(p, 0.0))
+        return kept
+
     def suggest_new_category(self, analysis: Dict) -> List[Tuple[str, float, str]]:
         """
         Suggest new category when existing ones don't match well.

@@ -8,8 +8,11 @@ Scans a directory for PDF files and classifies them into appropriate subdirector
 import os
 import sys
 import argparse
+import logging
 from pathlib import Path
 from typing import List, Optional, Dict
+
+logger = logging.getLogger(__name__)
 
 from pdf_analyzer import PDFAnalyzer
 from category_matcher import CategoryMatcher, CategoryMatch
@@ -84,7 +87,7 @@ class PaperClassifier:
 
             if not matches:
                 print("  ⚠️  No suitable category found.")
-                self._handle_no_match(analyzer, dry_run)
+                self._handle_no_match(pdf_path, analyzer, dry_run)
                 return False
 
             # Display recommendations
@@ -101,11 +104,22 @@ class PaperClassifier:
                 self._move_file(pdf_path, best_match.path, best_match.confidence,
                               best_match.reason, mode='auto')
                 print(f"  ✅ Auto-moved to: {best_match.path}")
+                # Cross-domain: create same-named symlinks in other relevant directories.
+                moved_path = self.source_dir / best_match.path / pdf_path.name
+                self._create_symlinks(moved_path, best_match.path, matches,
+                                      best_match.confidence, mode='auto')
                 return True
             else:
                 # Interactive or dry-run
                 if dry_run:
                     print("  📋 Dry run: would move (not actually moving)")
+                    # Show which cross-domain symlinks would also be created.
+                    symlink_targets = self.matcher.filter_cross_domain_targets(
+                        matches, best_match.path)
+                    if symlink_targets:
+                        print("  🔗 Cross-domain links would be added to:")
+                        for t in symlink_targets:
+                            print(f"     - {t}")
                     return True
                 else:
                     return self._interactive_choice(pdf_path, matches, analyzer)
@@ -116,7 +130,7 @@ class PaperClassifier:
             self.logger.log_error(pdf_path.name, "processing_error", error_msg)
             return False
 
-    def _handle_no_match(self, analyzer: PDFAnalyzer, dry_run: bool):
+    def _handle_no_match(self, pdf_path: Path, analyzer: PDFAnalyzer, dry_run: bool):
         """Handle case where no good match was found."""
         analysis = analyzer.analyze()
 
@@ -166,6 +180,18 @@ class PaperClassifier:
                               match.reason, mode='user')
                 print(f"  ✅ Moved to: {match.path}")
                 self.logger.log_user_choice(pdf_path.name, f"choice_{choice}", match.confidence)
+
+                # Cross-domain: offer same-named symlinks in other relevant directories.
+                moved_path = self.source_dir / match.path / pdf_path.name
+                symlink_targets = self.matcher.filter_cross_domain_targets(matches, match.path)
+                if symlink_targets:
+                    print("\n  This paper may fit multiple categories. Create same-named symlinks in:")
+                    for i, t in enumerate(symlink_targets, 1):
+                        print(f"    {i}. {t}")
+                    ans = input("\n  Add symlinks? (y/n): ").strip().lower()
+                    if ans in ['y', 'yes']:
+                        self._create_symlinks(moved_path, match.path, matches,
+                                              match.confidence, mode='user')
                 return True
         elif choice == 'N' and self.allow_new_dirs:
             return self._create_new_dir_interactive(pdf_path, analyzer)
@@ -198,6 +224,84 @@ class PaperClassifier:
         self._create_and_move(pdf_path, new_dir, analysis, dry_run=False)
         print(f"  ✅ Created and moved to: {new_dir}")
         return True
+
+    def _create_symlinks(self, pdf_path: Path, primary: str, matches: List[CategoryMatch],
+                         confidence: float, mode: str = "auto", dry_run: bool = False) -> int:
+        """
+        For a cross-domain paper, create a same-named symlink in each additional relevant
+        directory so the paper is discoverable from every applicable category.
+
+        The file itself is only ever stored once (in `primary`); all other directory
+        matches receive a symlink pointing at it.
+
+        Args:
+            pdf_path: The (already moved) PDF file in the primary directory.
+            primary: The primary placement directory (relative to source root).
+            matches: Ranked category candidates from the matcher.
+            confidence: Confidence behind the primary choice.
+            mode: 'auto' or 'user'.
+            dry_run: If True, just report candidate links without creating them.
+
+        Returns:
+            Number of symlinks created (or would be created in dry-run).
+        """
+        targets = self.matcher.filter_cross_domain_targets(matches, primary)
+        if not targets:
+            return 0
+
+        source_file = pdf_path.name
+        created = 0
+
+        for target in targets:
+            target_dir = self.source_dir / target
+            target_dir.mkdir(parents=True, exist_ok=True)
+            link_path = target_dir / source_file
+
+            # Don't overwrite an existing symlink/file of a different content.
+            if link_path.exists() or link_path.is_symlink():
+                if link_path.resolve() == pdf_path.resolve():
+                    existing = "existing"
+                else:
+                    existing = "conflict"
+                print(f"    ℹ️  {target}: {existing} link, skipping")
+                continue
+
+            if dry_run:
+                print(f"    🔗 would symlink to: {target}/{source_file}")
+                created += 1
+                continue
+
+            # Relative symlink so the collection stays portable between machines.
+            # The link lives in `target_dir`; it must point back at the moved file.
+            rel_target = os.path.relpath(pdf_path, start=os.path.dirname(link_path))
+            try:
+                link_path.symlink_to(rel_target)
+            except OSError as e:
+                print(f"    ⚠️  Failed to symlink into {target}: {e}")
+                self.logger.log_error(source_file, "symlink_error", str(e))
+                continue
+
+            target_conf = next((m.confidence for m in matches if m.path == target), confidence)
+            self.logger.log_symlink(
+                file=source_file,
+                source=str(pdf_path.parent),
+                target=target,
+                confidence=round(target_conf, 3),
+                reason="cross-domain paper: same-named symlink",
+                mode=mode
+            )
+            self.logger.log_move(
+                file=source_file,
+                source=str(pdf_path.parent),
+                target=target,
+                confidence=round(target_conf, 3),
+                reason="cross-domain paper: linked placement",
+                mode=mode
+            )
+            print(f"    🔗 Symlinked to: {target}/{source_file}")
+            created += 1
+
+        return created
 
     def _create_and_move(self, pdf_path: Path, new_dir: str, analysis: Dict, dry_run: bool):
         """Create new directory and move file."""

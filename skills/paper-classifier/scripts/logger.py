@@ -67,6 +67,19 @@ class ClassificationLogger:
             mode=mode
         )
 
+    def log_symlink(self, file: str, source: str, target: str, confidence: float,
+                    reason: str, mode: str = "auto"):
+        """Log a symlink creation for a cross-domain paper."""
+        self.log_action(
+            action="symlinked",
+            file=file,
+            source=source,
+            target=target,
+            confidence=round(confidence, 3),
+            reason=reason,
+            mode=mode
+        )
+
     def log_skip(self, file: str, reason: str, confidence: float = None):
         """Log a skipped file."""
         entry = {"action": "skipped", "file": file, "reason": reason}
